@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notas de Reembolso — APSIS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo-mark">A</div>
+      <h1>Notas de Reembolso</h1>
+      <p class="subtitle">APSIS Consultoria Empresarial</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <h2>Gerar Nota de Débito</h2>
+      <form method="POST" action="/gerar" id="form-gerar">
+
+        <div class="form-group">
+          <label for="project_num">Número do Projeto <span class="required">*</span></label>
+          <input type="text" id="project_num" name="project_num"
+                 placeholder="Ex: 1234" required autofocus>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nota_number">Número da Nota</label>
+            <input type="text" id="nota_number" name="nota_number"
+                   placeholder="Ex: 01/26">
+          </div>
+          <div class="form-group">
+            <label for="issue_date">Data de Emissão</label>
+            <input type="date" id="issue_date" name="issue_date" value="{{ today }}">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-gerar">
+          <span class="btn-icon">⬇</span> Gerar e Baixar PDF
+        </button>
+
+      </form>
+    </div>
+
+    <div class="info-card">
+      <h3>O que será gerado</h3>
+      <ul>
+        <li><strong>Página 1:</strong> Nota de débito com dados do cliente, resumo por tipo de despesa e dados bancários</li>
+        <li><strong>Página 2:</strong> Detalhamento de todas as despesas do projeto</li>
+        <li><strong>Páginas seguintes:</strong> Comprovantes em PDF da pasta do projeto (se houver)</li>
+      </ul>
+    </div>
+
+    <div class="info-card paths-card">
+      <h3>Configuração de caminhos</h3>
+      <p>Edite <code>config.py</code> para ajustar os caminhos abaixo:</p>
+      <table class="path-table">
+        <tr><td>Pastas de projetos</td><td><code>PROJECTS_DIR</code></td></tr>
+        <tr><td>Planilha de clientes</td><td><code>CLIENTS_FILE</code></td></tr>
+        <tr><td>Planilha de despesas</td><td><code>EXPENSES_FILE</code></td></tr>
+        <tr><td>Logo da empresa</td><td><code>COMPANY → LOGO_PATH</code></td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('form-gerar').addEventListener('submit', function () {
+      const btn = document.getElementById('btn-gerar');
+      btn.textContent = 'Gerando…';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerHTML = '<span class="btn-icon">⬇</span> Gerar e Baixar PDF';
+        btn.disabled = false;
+      }, 8000);
+    });
+  </script>
+</body>
+</html>
